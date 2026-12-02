@@ -1937,6 +1937,9 @@ ul li,ol li { line-height:1.7; }
 .instructor-photo-img {object-position:center 28%;}
 
 </style>
+<script>
+var __ls={get:function(k){try{return localStorage.getItem(k)}catch(e){return null}},set:function(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+</script>
 </head>
 <body>
 
@@ -1957,11 +1960,6 @@ ul li,ol li { line-height:1.7; }
     </div>
     <div class="header-spacer"></div>
     <div class="header-tools">
-      <div class="search-wrap">
-        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-        <input type="search" id="globalSearch" placeholder="Cari materi, istilah, atau gambar…" autocomplete="off" aria-label="Cari materi">
-        <div class="search-results" id="searchResults" role="listbox"></div>
-      </div>
       <button class="icon-btn" id="glossaryBtn" aria-label="Buka glosarium" title="Glosarium (G)">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
       </button>
@@ -4239,9 +4237,9 @@ window.QUIZZES = {
 const State = {
   currentMenuId: 'beranda',
   currentSubId: null,
-  theme: localStorage.getItem('atmi-lw-theme') || 'dark',
-  visited: JSON.parse(localStorage.getItem('atmi-lw-visited') || '[]'),
-  completed: JSON.parse(localStorage.getItem('atmi-lw-completed') || '[]'),
+  theme: __ls.get('atmi-lw-theme') || 'dark',
+  visited: JSON.parse(__ls.get('atmi-lw-visited') || '[]'),
+  completed: JSON.parse(__ls.get('atmi-lw-completed') || '[]'),
   search: '',
 };
 
@@ -4335,7 +4333,7 @@ function applyTheme(t) {
   document.documentElement.setAttribute('data-theme', t);
   document.querySelector('meta[name="theme-color"]').setAttribute('content', t === 'dark' ? '#071426' : '#F3F7FC');
   State.theme = t;
-  localStorage.setItem('atmi-lw-theme', t);
+  __ls.set('atmi-lw-theme', t);
 }
 function toggleTheme() { applyTheme(State.theme === 'dark' ? 'light' : 'dark'); }
 
@@ -4551,7 +4549,7 @@ function renderContent() {
   // Mark visited
   if (!State.visited.includes(menu.id)) {
     State.visited.push(menu.id);
-    localStorage.setItem('atmi-lw-visited', JSON.stringify(State.visited));
+    __ls.set('atmi-lw-visited', JSON.stringify(State.visited));
   }
   updateSidebarActive();
   updateProgressRing();
@@ -4582,7 +4580,7 @@ function appendCompleteButton(pane, menuId) {
     const i = State.completed.indexOf(menuId);
     if (i === -1) State.completed.push(menuId);
     else State.completed.splice(i, 1);
-    localStorage.setItem('atmi-lw-completed', JSON.stringify(State.completed));
+    __ls.set('atmi-lw-completed', JSON.stringify(State.completed));
     renderContent();
     updateSidebarActive();
   });
@@ -5490,13 +5488,6 @@ function init() {
   $('#prevBtn').addEventListener('click', prevMenu);
   $('#nextBtn').addEventListener('click', nextMenu);
   $('#materialSelect').addEventListener('change', (e) => navigate(e.target.value));
-  // Search
-  const search = $('#globalSearch');
-  search.addEventListener('input', () => performSearch(search.value));
-  search.addEventListener('focus', () => { if (search.value) performSearch(search.value); });
-  document.addEventListener('click', (e) => {
-    if (!e.target.closest('.search-wrap')) $('#searchResults').classList.remove('open');
-  });
   // Glossary
   $('#glossaryBtn').addEventListener('click', openGlossary);
   $('#glossaryClose').addEventListener('click', closeGlossary);
