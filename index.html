@@ -1936,12 +1936,6 @@ ul li,ol li { line-height:1.7; }
 /* Konfigurasi ukuran foto instruktur: ubah object-position sesuai kebutuhan. */
 .instructor-photo-img {object-position:center 28%;}
 
-/* ---------- VISITOR COUNTER ---------- */
-.visitor-badge { display:inline-flex; align-items:center; gap:6px; height:38px; padding:0 12px; background:var(--c-surface); border:1px solid var(--c-border); border-radius:10px; color:var(--c-text-2); font-size:12.5px; white-space:nowrap; flex-shrink:0; }
-.visitor-badge[hidden] { display:none; }
-.visitor-badge svg { width:16px; height:16px; color:var(--c-accent); }
-.visitor-num { font-weight:700; color:var(--c-text); font-variant-numeric:tabular-nums; }
-@media (max-width:640px) { .visitor-label { display:none; } .visitor-badge { padding:0 9px; height:37px; } }
 </style>
 <script>
 var __ls={get:function(k){try{return localStorage.getItem(k)}catch(e){return null}},set:function(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
@@ -1965,11 +1959,12 @@ var __ls={get:function(k){try{return localStorage.getItem(k)}catch(e){return nul
       </div>
     </div>
     <div class="header-spacer"></div>
+    <div id="visitorCounter" role="status" aria-live="polite" title="Jumlah pengunjung">
+    <svg class="vc-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+    <b id="vcUnique">0</b><span class="vc-label" id="vcLabelA">pengunjung</span>
+    <span id="vcTotal" hidden>0</span><span id="vcMode" hidden></span>
+  </div>
     <div class="header-tools">
-      <div class="visitor-badge" id="visitorBadge" hidden title="Penghitung pengunjung" aria-live="polite">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-        <span class="visitor-num" id="visitorCount">0</span><span class="visitor-label">pengunjung</span>
-      </div>
       <button class="icon-btn" id="glossaryBtn" aria-label="Buka glosarium" title="Glosarium (G)">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
       </button>
@@ -5541,68 +5536,99 @@ document.addEventListener('DOMContentLoaded', init);
   </div>
   <iframe class="turning-3d-modal-frame" id="turning3dFullFrame" title="Simulasi interaktif lengkap sembilan proses mesin bubut" allow="fullscreen"></iframe>
 </div>
+<!-- ===== PENGHITUNG PENGUNJUNG (HTML saja, tanpa Apps Script) ===== -->
+<style>
+#visitorCounter{--vc-bg:#e8f0fc;--vc-bd:#c9dbf6;--vc-ic:#2f6fd0;--vc-num:#16233b;--vc-lb:#5b6b84;
+  position:relative;display:none;align-items:center;gap:7px;padding:6px 13px;border-radius:999px;
+  background:var(--vc-bg);border:1px solid var(--vc-bd);white-space:nowrap;flex:none;margin-left:auto;margin-right:4px;line-height:1}
+[data-theme="dark"] #visitorCounter{--vc-bg:rgba(37,99,235,.16);--vc-bd:rgba(96,165,250,.38);--vc-ic:#7fb2ff;--vc-num:#f8fafc;--vc-lb:#a9b9d0}
+#visitorCounter .vc-icon{width:16px;height:16px;color:var(--vc-ic);flex:none}
+#visitorCounter b{color:var(--vc-num);font-size:14px;font-weight:800;font-family:var(--font-ui);letter-spacing:.01em}
+#visitorCounter .vc-label{color:var(--vc-lb);font-size:11px;font-weight:500}
+#visitorCounter.is-local{--vc-bd:rgba(251,191,36,.55)}
+@media (max-width:480px){#visitorCounter{padding:5px 10px;gap:5px}#visitorCounter .vc-label{font-size:10px}}
+</style>
+
 <script>
 /* ============================================================
-   PENGHITUNG PENGUNJUNG GLOBAL (otomatis, tanpa setup)
-   Memakai layanan counter gratis Abacus (abacus.jasoncameron.dev).
-   - "pengunjung"  : bertambah 1 untuk tiap browser/perangkat baru
-   - "kunjungan"   : bertambah 1 tiap sesi baru (info di tooltip)
-   Ganti CFG.ns dengan nama unik milik Anda bila ingin hitungan
-   sendiri / mulai dari nol (huruf kecil, angka, tanda minus).
+   KONFIGURASI PENGHITUNG
+   mode:
+     'global' → semua HP/laptop terakumulasi (API gratis Abacus, tanpa key).
+                Jika API gagal/offline otomatis jatuh ke lokal.
+     'local'  → hanya hitung di browser masing-masing (localStorage).
+   namespace : ganti dengan nama unik (mis. domain GitHub Pages Anda)
+               agar angka tidak bercampur dengan situs lain.
    ============================================================ */
+var ATMI_COUNTER = {
+  mode: 'global',
+  apiBase: 'https://abacus.jasoncameron.dev',
+  namespace: 'atmi-surakarta-section-turning-lw',
+  keyTotal: 'total-kunjungan',
+  keyUnique: 'pengunjung-unik',
+  storagePrefix: 'atmi_turning_'
+};
+
 (function(){
-  var CFG = {
-    base: 'https://abacus.jasoncameron.dev',
-    ns: 'atmi-turning-lw-7k3q',
-    unique: 'pengunjung',
-    visits: 'kunjungan'
-  };
+  var C=ATMI_COUNTER;
+  var box=document.getElementById('visitorCounter');
+  var elU=document.getElementById('vcUnique'),elT=document.getElementById('vcTotal');
+  var elA=document.getElementById('vcLabelA'),elMode=document.getElementById('vcMode');
 
-  var badge=document.getElementById('visitorBadge'), num=document.getElementById('visitorCount'), label=badge&&badge.querySelector('.visitor-label');
-  if(!badge||!num) return;
+  function ls(k,v){try{if(v===undefined)return localStorage.getItem(C.storagePrefix+k);localStorage.setItem(C.storagePrefix+k,v)}catch(e){return null}}
+  function ss(k,v){try{if(v===undefined)return sessionStorage.getItem(C.storagePrefix+k);sessionStorage.setItem(C.storagePrefix+k,v)}catch(e){return null}}
+  function fmt(n){try{return Number(n).toLocaleString('id-ID')}catch(e){return String(n)}}
+  function timeout(ms){return new Promise(function(_,rej){setTimeout(function(){rej(new Error('timeout'))},ms)})}
 
-  function lsGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
-  function lsSet(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
-  function ssGet(k){ try{ return sessionStorage.getItem(k); }catch(e){ return null; } }
-  function ssSet(k,v){ try{ sessionStorage.setItem(k,v); }catch(e){} }
+  var isNewDevice=!ls('seen');          // perangkat/browser ini belum pernah tercatat
+  var alreadyCounted=!!ss('counted');   // sesi tab ini sudah dihitung (reload tidak ganda)
 
-  var tipBase = 'Jumlah pengunjung (perangkat unik) yang sudah membuka web ini';
-  function show(n, tip){
-    num.textContent = Number(n).toLocaleString('id-ID');
-    if(label) label.textContent = 'pengunjung';
-    badge.title = tip || tipBase;
-    badge.hidden = false;
+  function showGlobal(unique,total){
+    box.classList.remove('is-local');
+    elA.textContent='pengunjung';
+    elU.textContent=fmt(unique);elT.textContent=fmt(total);
+    box.title='Pengunjung unik: '+fmt(unique)+' · Total kunjungan: '+fmt(total);box.style.display='flex';
   }
-  function call(op, key){
-    var ctrl = window.AbortController ? new AbortController() : null;
-    var t = setTimeout(function(){ if(ctrl) ctrl.abort(); }, 8000);
-    return fetch(CFG.base + '/' + op + '/' + CFG.ns + '/' + key, { cache:'no-store', signal: ctrl ? ctrl.signal : undefined })
-      .then(function(r){ clearTimeout(t); if(!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
-      .then(function(d){ var v = Number(d && d.value); if(isNaN(v)) throw new Error('bad'); return v; });
-  }
-  function fallback(){
-    var last = parseInt(lsGet('stlw_last'),10);
-    if(last > 0){ show(last, tipBase + ' (data terakhir tersimpan)'); return; }
-    var n = (parseInt(lsGet('stlw_opens'),10) || 0) + 1;
-    lsSet('stlw_opens', String(n));
-    badge.title = 'Server penghitung tidak terjangkau - menampilkan jumlah buka di perangkat ini';
-    num.textContent = String(n); if(label) label.textContent = 'kali dibuka'; badge.hidden = false;
+  function showLocal(){
+    var n=parseInt(ls('local_visits')||'0',10)||0;
+    if(!alreadyCounted){n++;ls('local_visits',String(n));}
+    ss('counted','1');ls('seen','1');
+    box.classList.add('is-local');
+    elA.textContent='kali dibuka';
+    elU.textContent=fmt(n);
+    box.title='Hitungan lokal: dibuka '+fmt(n)+' kali di perangkat ini';box.style.display='flex';
   }
 
-  var isNew = !lsGet('stlw_seen');
-  var main = isNew ? call('hit', CFG.unique) : call('get', CFG.unique).catch(function(){ return call('hit', CFG.unique); });
+  /* Abacus: /hit = +1 dan kembalikan nilai, /get = baca nilai. Respons: {"value":N} */
+  async function call(action,key){
+    var url=C.apiBase+'/'+action+'/'+encodeURIComponent(C.namespace)+'/'+encodeURIComponent(key);
+    var r=await Promise.race([fetch(url,{method:'GET',cache:'no-store'}),timeout(8000)]);
+    if(r.status===404&&action==='get')return 0; // counter belum dibuat
+    if(!r.ok)throw new Error('http '+r.status);
+    var j=await r.json();
+    if(typeof j.value!=='number')throw new Error('format');
+    return j.value;
+  }
 
-  main.then(function(n){
-    lsSet('stlw_seen','1'); lsSet('stlw_last', String(n));
-    show(n);
-    if(!ssGet('stlw_sess')){
-      ssSet('stlw_sess','1');
-      call('hit', CFG.visits).then(function(v){
-        badge.title = tipBase + ' | Total kunjungan: ' + Number(v).toLocaleString('id-ID');
-      }).catch(function(){});
+  async function runGlobal(){
+    var total,unique;
+    if(!alreadyCounted){
+      total=await call('hit',C.keyTotal);
+      unique=isNewDevice?await call('hit',C.keyUnique):await call('get',C.keyUnique);
+    }else{
+      total=await call('get',C.keyTotal);
+      unique=await call('get',C.keyUnique);
     }
-  }).catch(fallback);
+    ss('counted','1');ls('seen','1');
+    showGlobal(unique,total);
+  }
+
+  async function run(){
+    if(C.mode==='local'){showLocal();return;}
+    try{await runGlobal();}catch(e){showLocal();}
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',run);else run();
 })();
 </script>
+
 </body>
 </html>
