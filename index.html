@@ -1936,6 +1936,12 @@ ul li,ol li { line-height:1.7; }
 /* Konfigurasi ukuran foto instruktur: ubah object-position sesuai kebutuhan. */
 .instructor-photo-img {object-position:center 28%;}
 
+/* ---------- VISITOR COUNTER ---------- */
+.visitor-badge { display:inline-flex; align-items:center; gap:6px; height:38px; padding:0 12px; background:var(--c-surface); border:1px solid var(--c-border); border-radius:10px; color:var(--c-text-2); font-size:12.5px; white-space:nowrap; flex-shrink:0; }
+.visitor-badge[hidden] { display:none; }
+.visitor-badge svg { width:16px; height:16px; color:var(--c-accent); }
+.visitor-num { font-weight:700; color:var(--c-text); font-variant-numeric:tabular-nums; }
+@media (max-width:640px) { .visitor-label { display:none; } .visitor-badge { padding:0 9px; height:37px; } }
 </style>
 <script>
 var __ls={get:function(k){try{return localStorage.getItem(k)}catch(e){return null}},set:function(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
@@ -1960,6 +1966,10 @@ var __ls={get:function(k){try{return localStorage.getItem(k)}catch(e){return nul
     </div>
     <div class="header-spacer"></div>
     <div class="header-tools">
+      <div class="visitor-badge" id="visitorBadge" hidden title="Penghitung pengunjung" aria-live="polite">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        <span class="visitor-num" id="visitorCount">0</span><span class="visitor-label">pengunjung</span>
+      </div>
       <button class="icon-btn" id="glossaryBtn" aria-label="Buka glosarium" title="Glosarium (G)">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
       </button>
@@ -5531,5 +5541,68 @@ document.addEventListener('DOMContentLoaded', init);
   </div>
   <iframe class="turning-3d-modal-frame" id="turning3dFullFrame" title="Simulasi interaktif lengkap sembilan proses mesin bubut" allow="fullscreen"></iframe>
 </div>
+<script>
+/* ============================================================
+   PENGHITUNG PENGUNJUNG GLOBAL (otomatis, tanpa setup)
+   Memakai layanan counter gratis Abacus (abacus.jasoncameron.dev).
+   - "pengunjung"  : bertambah 1 untuk tiap browser/perangkat baru
+   - "kunjungan"   : bertambah 1 tiap sesi baru (info di tooltip)
+   Ganti CFG.ns dengan nama unik milik Anda bila ingin hitungan
+   sendiri / mulai dari nol (huruf kecil, angka, tanda minus).
+   ============================================================ */
+(function(){
+  var CFG = {
+    base: 'https://abacus.jasoncameron.dev',
+    ns: 'atmi-turning-lw-7k3q',
+    unique: 'pengunjung',
+    visits: 'kunjungan'
+  };
+
+  var badge=document.getElementById('visitorBadge'), num=document.getElementById('visitorCount'), label=badge&&badge.querySelector('.visitor-label');
+  if(!badge||!num) return;
+
+  function lsGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+  function lsSet(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
+  function ssGet(k){ try{ return sessionStorage.getItem(k); }catch(e){ return null; } }
+  function ssSet(k,v){ try{ sessionStorage.setItem(k,v); }catch(e){} }
+
+  var tipBase = 'Jumlah pengunjung (perangkat unik) yang sudah membuka web ini';
+  function show(n, tip){
+    num.textContent = Number(n).toLocaleString('id-ID');
+    if(label) label.textContent = 'pengunjung';
+    badge.title = tip || tipBase;
+    badge.hidden = false;
+  }
+  function call(op, key){
+    var ctrl = window.AbortController ? new AbortController() : null;
+    var t = setTimeout(function(){ if(ctrl) ctrl.abort(); }, 8000);
+    return fetch(CFG.base + '/' + op + '/' + CFG.ns + '/' + key, { cache:'no-store', signal: ctrl ? ctrl.signal : undefined })
+      .then(function(r){ clearTimeout(t); if(!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function(d){ var v = Number(d && d.value); if(isNaN(v)) throw new Error('bad'); return v; });
+  }
+  function fallback(){
+    var last = parseInt(lsGet('stlw_last'),10);
+    if(last > 0){ show(last, tipBase + ' (data terakhir tersimpan)'); return; }
+    var n = (parseInt(lsGet('stlw_opens'),10) || 0) + 1;
+    lsSet('stlw_opens', String(n));
+    badge.title = 'Server penghitung tidak terjangkau - menampilkan jumlah buka di perangkat ini';
+    num.textContent = String(n); if(label) label.textContent = 'kali dibuka'; badge.hidden = false;
+  }
+
+  var isNew = !lsGet('stlw_seen');
+  var main = isNew ? call('hit', CFG.unique) : call('get', CFG.unique).catch(function(){ return call('hit', CFG.unique); });
+
+  main.then(function(n){
+    lsSet('stlw_seen','1'); lsSet('stlw_last', String(n));
+    show(n);
+    if(!ssGet('stlw_sess')){
+      ssSet('stlw_sess','1');
+      call('hit', CFG.visits).then(function(v){
+        badge.title = tipBase + ' | Total kunjungan: ' + Number(v).toLocaleString('id-ID');
+      }).catch(function(){});
+    }
+  }).catch(fallback);
+})();
+</script>
 </body>
 </html>
