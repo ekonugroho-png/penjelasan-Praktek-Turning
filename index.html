@@ -4681,14 +4681,17 @@ function bindStaticAssetImages(pane) {
       box.append(heading,path);
       img.insertAdjacentElement('afterend',box);
     };
+    // Daftar alamat cadangan: ekstensi lain + sumber raw GitHub (branch main/master)
     const exts = ['png','jpg','jpeg','PNG','JPG','JPEG'];
+    const REPO_RAW = 'https://raw.githubusercontent.com/ekonugroho-png/penjelasan-Praktek-Turning/';
+    const baseRel = src.replace(/\.(png|jpe?g)$/i, '');
+    const candidates = [];
+    exts.forEach(e => candidates.push(baseRel + '.' + e));
+    ['main','master'].forEach(br => exts.forEach(e => candidates.push(REPO_RAW + br + '/' + baseRel + '.' + e)));
+    let candIdx = 0;
     const onError = () => {
-      // Coba ekstensi lain (png/jpg/jpeg) sebelum dianggap hilang
-      const i = parseInt(img.dataset.extIdx || '0', 10);
-      const base = (img.getAttribute('src') || '').replace(/\.(png|jpe?g)$/i, '');
-      if (base && i < exts.length) {
-        img.dataset.extIdx = String(i + 1);
-        img.setAttribute('src', base + '.' + exts[i]);
+      if (candIdx < candidates.length) {
+        img.src = candidates[candIdx++];
       } else {
         onMissing();
       }
