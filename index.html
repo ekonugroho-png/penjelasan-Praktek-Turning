@@ -4685,9 +4685,12 @@ function bindStaticAssetImages(pane) {
     const exts = ['png','jpg','jpeg','PNG','JPG','JPEG'];
     const REPO_RAW = 'https://raw.githubusercontent.com/ekonugroho-png/penjelasan-Praktek-Turning/';
     const baseRel = src.replace(/\.(png|jpe?g)$/i, '');
+    // Cadangan: folder bersarang (assets/img/X/X/file), terjadi jika folder ter-upload ganda
+    const baseNested = baseRel.replace(/^(assets\/img\/([^\/]+))\/(.+)$/, '$1/$2/$3');
+    const bases = baseNested !== baseRel ? [baseRel, baseNested] : [baseRel];
     const candidates = [];
-    exts.forEach(e => candidates.push(baseRel + '.' + e));
-    ['main','master'].forEach(br => exts.forEach(e => candidates.push(REPO_RAW + br + '/' + baseRel + '.' + e)));
+    bases.forEach(b => exts.forEach(e => candidates.push(b + '.' + e)));
+    ['main','master'].forEach(br => bases.forEach(b => exts.forEach(e => candidates.push(REPO_RAW + br + '/' + b + '.' + e))));
     let candIdx = 0;
     const onError = () => {
       if (candIdx < candidates.length) {
