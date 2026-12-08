@@ -3362,7 +3362,7 @@ harian di bengkel.</p>
   <div class="card">
     <div class="card-title">Bagian-bagian Dial Caliper</div>
     <div class="figure zoomable"><img src="assets/img/alat_ukur/alat_ukur_image3.png" alt="Bagian-bagian dial caliper"><div class="fig-cap"><strong>Bagian dial caliper</strong> — slide 3</div></div>
-    <div class="figure zoomable"><img src="assets/img/alat_ukur/alat_ukur_image4.jpeg" alt="Detail bagian dial caliper"><div class="fig-cap"><strong>Detail bagian</strong> — slide 4</div></div>
+    <div class="figure zoomable"><img src="assets/img/alat_ukur/alat_ukur_image4.jpg" alt="Detail bagian dial caliper"><div class="fig-cap"><strong>Detail bagian</strong> — slide 4</div></div>
   </div>
 </div>
 
@@ -3388,11 +3388,11 @@ harian di bengkel.</p>
 <div class="grid-2">
   <div class="card">
     <div class="card-title">Tipe 0,01 mm</div>
-    <div class="figure zoomable"><img src="assets/img/alat_ukur/alat_ukur_image5.jpeg" alt="Dial caliper ketelitian 0,01 mm"><div class="fig-cap">Ketelitian <strong>0,01 mm</strong></div></div>
+    <div class="figure zoomable"><img src="assets/img/alat_ukur/alat_ukur_image5.png" alt="Dial caliper ketelitian 0,01 mm"><div class="fig-cap">Ketelitian <strong>0,01 mm</strong></div></div>
   </div>
   <div class="card">
     <div class="card-title">Tipe 0,02 mm</div>
-    <div class="figure zoomable"><img src="assets/img/alat_ukur/alat_ukur_image6.png" alt="Dial caliper ketelitian 0,02 mm"><div class="fig-cap">Ketelitian <strong>0,02 mm</strong></div></div>
+    <div class="figure zoomable"><img src="assets/img/alat_ukur/alat_ukur_image6.jpg" alt="Dial caliper ketelitian 0,02 mm"><div class="fig-cap">Ketelitian <strong>0,02 mm</strong></div></div>
   </div>
 </div>
 <div class="callout accent">
@@ -3425,7 +3425,7 @@ harian di bengkel.</p>
 
 <h2 class="h-2">Contoh Pembacaan Ukuran</h2>
 <div class="grid-3">
-  <div class="card"><div class="figure zoomable"><img src="assets/img/alat_ukur/alat_ukur_image10.jpeg" alt="Contoh pembacaan dial caliper"></div></div>
+  <div class="card"><div class="figure zoomable"><img src="assets/img/alat_ukur/alat_ukur_image10.png" alt="Contoh pembacaan dial caliper"></div></div>
 </div>
 
 <div class="sim-shell" id="dialCaliperSim">
@@ -4681,8 +4681,20 @@ function bindStaticAssetImages(pane) {
       box.append(heading,path);
       img.insertAdjacentElement('afterend',box);
     };
-    img.addEventListener('error', onMissing);
-    if (img.complete && img.naturalWidth === 0) onMissing();
+    const exts = ['png','jpg','jpeg','PNG','JPG','JPEG'];
+    const onError = () => {
+      // Coba ekstensi lain (png/jpg/jpeg) sebelum dianggap hilang
+      const i = parseInt(img.dataset.extIdx || '0', 10);
+      const base = (img.getAttribute('src') || '').replace(/\.(png|jpe?g)$/i, '');
+      if (base && i < exts.length) {
+        img.dataset.extIdx = String(i + 1);
+        img.setAttribute('src', base + '.' + exts[i]);
+      } else {
+        onMissing();
+      }
+    };
+    img.addEventListener('error', onError);
+    if (img.complete && img.naturalWidth === 0) onError();
   });
 }
 
