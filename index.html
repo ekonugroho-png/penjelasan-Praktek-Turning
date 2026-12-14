@@ -2154,12 +2154,6 @@ const MENUS = [
     <div class="qc-sub">Ketelitian 0,01 mm + simulator baca skala</div>
     <div class="qc-arrow">→</div>
   </div>
-  <div class="quick-card" onclick="navigate('evaluasi')">
-    <div class="qc-ico">${ICONS.check}</div>
-    <div class="qc-title">Latihan & Evaluasi</div>
-    <div class="qc-sub">Kuis interaktif berdasarkan materi</div>
-    <div class="qc-arrow">→</div>
-  </div>
 </div>
 
 <div class="card mt-4">
@@ -3743,40 +3737,6 @@ yang <strong>berlawanan</strong>.</p>
   children: [
 
 {
-  id: 'gambar-teknik',
-  title: 'Gambar Teknik & Praktik',
-  icon: 'image',
-  searchableText: 'gambar teknik praktik turning practice exercise produksi gallery slide sumber halaman pdf',
-  content: function() {
-    const pages = [];
-    for (let i = 1; i <= 23; i++) {
-      const p = String(i).padStart(2, '0');
-      pages.push({ file: 'assets/drawings/materi_praktek_p' + p + '.png', page: i });
-    }
-    const galleries = [
-      { cat: 'intro', title: 'Slide Pengenalan & Aturan (h. 1-8)', range: [1, 8] },
-      { cat: 'k3', title: 'K3, APD & Pelanggaran (h. 9-14)', range: [9, 14] },
-      { cat: 'toleransi', title: 'Toleransi & Penilaian (h. 15-18)', range: [15, 18] },
-      { cat: 'wp', title: 'Work Preparation & Alat Ukur (h. 19-23)', range: [19, 23] }
-    ];
-    let galleryHTML = '';
-    galleries.forEach(g => {
-      galleryHTML += '<div style="margin-top:18px"><h3 class="h-3">' + g.title + '</h3><div class="gallery-grid">';
-      pages.filter(p => p.page >= g.range[0] && p.page <= g.range[1]).forEach(p => {
-        galleryHTML += '<div class="gallery-card" data-cat="' + g.cat + '"><div class="gc-img"><img src="' + p.file + '" alt="Halaman ' + p.page + ' materi praktek" loading="lazy"></div><div class="gc-body"><div class="gc-title">Halaman ' + p.page + '</div><div class="gc-meta">materi praktek.pdf · h. ' + p.page + '</div></div></div>';
-      });
-      galleryHTML += '</div></div>';
-    });
-    return '<h1 class="h-1">Gambar Teknik &amp; Praktik</h1>' +
-    '<p class="lead">Galeri ini menampilkan seluruh halaman dari dokumen sumber sebagai referensi visual. Klik gambar untuk memperbesar; gunakan tombol navigasi di lightbox untuk eksplorasi detail.</p>' +
-    '<div class="callout warning"><div class="co-ico">!</div><div class="co-body"><div class="co-title">Catatan Penting</div><p>Pada brief awal disebutkan "68 halaman gambar teknik (h. 11-78)" dari <em>guide book turning.pdf</em>. File yang tersedia di sistem adalah <strong>materi praktek.pdf</strong> (23 halaman, berisi materi yang sama dengan Section LW Arrupe.pptx). Bila <strong>Guide Book Turning</strong> resmi tersedia, tambahkan ke folder <span class="kbd mono">assets/drawings/</span> agar seluruh 68 halaman gambar teknik praktik dapat diakses mahasiswa.</p><p>Setiap gambar pada galeri ini adalah <strong>referensi visual asli dari dokumen sumber</strong>, bukan digambar ulang. Toleransi, dimensi, dan simbol teknis apa adanya sesuai dokumen.</p></div></div>' +
-    '<div class="gallery-filter" id="galleryFilter"><button class="gallery-chip active" data-filter="all">Semua</button><button class="gallery-chip" data-filter="intro">Pengenalan &amp; Aturan</button><button class="gallery-chip" data-filter="k3">K3 &amp; APD</button><button class="gallery-chip" data-filter="toleransi">Toleransi &amp; Penilaian</button><button class="gallery-chip" data-filter="wp">Work Preparation &amp; Alat</button></div>' +
-    galleryHTML +
-    '<div class="callout accent"><div class="co-ico">' + ICONS.info + '</div><div class="co-body"><div class="co-title">Cara Menggunakan Galeri</div><ul style="margin:8px 0 0"><li>Klik <strong>filter</strong> di atas untuk menampilkan kategori tertentu.</li><li>Klik gambar untuk membuka mode layar penuh (lightbox).</li><li>Gunakan tombol <span class="kbd">‹</span> <span class="kbd">›</span> untuk berpindah gambar.</li><li>Gunakan tombol <span class="kbd">＋</span> <span class="kbd">－</span> untuk zoom in/out.</li><li>Di layar sentuh, geser kiri/kanan untuk navigasi (jika didukung browser).</li></ul></div></div>';
-  }
-},
-
-{
   id: 'panduan-praktik',
   title: 'Panduan Praktik & Administrasi',
   icon: 'clipboard',
@@ -3797,23 +3757,6 @@ yang <strong>berlawanan</strong>.</p>
       '<div class="acc-item"><button class="acc-head"><span class="acc-ico">›</span>10. Informasi Tambahan</button><div class="acc-body"><ul class="check"><li>Jangan lupa mengisi Form K3, Kepuasan Pelanggan untuk Kamar Alat dan Instruktur.</li><li>Wajib lapor ketika meninggalkan section.</li><li>Boleh membawa air minum, diletakkan pada tempatnya.</li><li>Selain Instruktur tidak diperbolehkan mengerjakan Job Mahasiswa/i.</li><li>Demo dari TLE atas seijin dari Instruktur terkait.</li><li>Maksimal penyelesaian nilai praktik <strong>1 bulan</strong> setelah praktik berakhir.</li><li>Membuat WP di rumah dan disiapkan untuk WP selanjutnya.</li><li>Pengumpulan logbook pada hari Jumat akhir minggu.</li></ul><div class="callout accent"><div class="co-ico">' + ICONS.info + '</div><div class="co-body"><div class="co-title">Kontak Penting</div><p>Kabeng WBS TMI: <strong>Pak Eko — 082127071868</strong>. Wajib telepon jika berhalangan masuk.</p></div></div></div></div>' +
     '</div>' +
     '<div class="callout success"><div class="co-ico">' + ICONS.check + '</div><div class="co-body"><div class="co-title">Selamat Belajar!</div><p><strong>Jangan takut untuk bertanya.</strong> Setiap prosedur di atas bertujuan menjaga Anda tetap aman dan kompeten. Manfaatkan keberadaan instruktur sebelum, selama, dan setelah praktik.</p></div></div>';
-  }
-},
-
-{
-  id: 'evaluasi',
-  title: 'Latihan & Evaluasi',
-  icon: 'check',
-  searchableText: 'evaluasi kuis latihan soal pilihan ganda benar salah identifikasi komponen alat ukur ulir K3 gambar teknik nilai section turning',
-  content: function() {
-    return '<h1 class="h-1">Latihan &amp; Evaluasi Interaktif</h1>' +
-    '<p class="lead">Uji pemahaman Anda dengan kuis interaktif berdasarkan materi Section Turning. Soal dikembangkan dari dokumen sumber — bukan pertanyaan acak di luar pembelajaran.</p>' +
-    '<div class="card"><div class="card-title"><span class="ct-ico">' + ICONS.check + '</span>Quiz 1 — Aturan &amp; K3 Section Turning</div><div data-quiz="quiz-k3"></div></div>' +
-    '<div class="card"><div class="card-title"><span class="ct-ico">' + ICONS.check + '</span>Quiz 2 — Mesin Bubut &amp; Komponen</div><div data-quiz="quiz-mesin"></div></div>' +
-    '<div class="card"><div class="card-title"><span class="ct-ico">' + ICONS.check + '</span>Quiz 3 — Ulir</div><div data-quiz="quiz-ulir"></div></div>' +
-    '<div class="card"><div class="card-title"><span class="ct-ico">' + ICONS.check + '</span>Quiz 4 — Alat Ukur (Caliper &amp; Micrometer)</div><div data-quiz="quiz-ukur"></div></div>' +
-    '<div class="card"><div class="card-title"><span class="ct-ico">' + ICONS.check + '</span>Quiz 5 — Toleransi &amp; Penilaian</div><div data-quiz="quiz-toleransi"></div></div>' +
-    '<div class="callout accent"><div class="co-ico">' + ICONS.info + '</div><div class="co-body"><div class="co-title">Cara Mengerjakan</div><ol style="margin:8px 0 0"><li>Baca soal dengan teliti.</li><li>Klik salah satu opsi jawaban.</li><li>Setelah yakin, klik <strong>Periksa Jawaban</strong>.</li><li>Baca pembahasan yang muncul.</li><li>Klik <strong>Ulangi</strong> untuk mencoba lagi dengan jawaban baru.</li></ol></div></div>';
   }
 }
 
